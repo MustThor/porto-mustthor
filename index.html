@@ -114,6 +114,10 @@ textarea:focus{outline:2px solid var(--cyan);outline-offset:0}
 .meter i{display:block;height:100%;width:0;background:var(--dim);transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .res[data-s=s] .meter i{background:var(--coral)}.res[data-s=n] .meter i{background:var(--cyan)}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;border-top:1px solid var(--line)}
+.duo .res{margin-top:0;border-top:0}.duo .verdict{font-size:clamp(26px,3vw,36px)}
+.res[data-s=u] .verdict{color:var(--ink)}.res[data-s=u] .meter i{background:var(--dim)}
+@media(max-width:420px){.duo{grid-template-columns:1fr;gap:0}}
 .care{font-size:14px;color:var(--dim);margin:16px 0 0}
 
 /* work */
@@ -203,18 +207,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <section class="demo" id="demo" data-s="3">
   <div class="wrap"><form class="glass reveal" id="dmForm">
-    <h2>Try the <em>model</em>.</h2>
-    <p class="dim" style="margin-top:12px">The thesis CNN-LSTM, retrained with better preprocessing and live on my server. 91.6% accuracy on 8,290 held-out tweets. Its answer lights up one of the two clusters.</p>
+    <h2>Thesis vs <em>v2</em>.</h2>
+    <p class="dim" style="margin-top:12px">The same sentence goes to my original thesis CNN-LSTM and to v2, a follow-up that keeps pronouns and actually reads word order. On the same 8,290 held-out tweets: thesis 92.04%, v2 93.82%, with 178 fewer suicidal tweets missed. Below 60% confidence the answer is shown as uncertain.</p>
     <div class="legend"><span><i style="background:var(--coral)"></i>Suicidal</span><span><i style="background:var(--cyan)"></i>Non-suicidal</span></div>
     <label class="dim" for="dmText" style="font-size:14px">One English sentence</label>
     <textarea id="dmText" maxlength="500" rows="2" required>today is a beautiful day</textarea>
-    <div class="ex" aria-label="Example sentences"><button type="button">today is a beautiful day</button><button type="button">i feel so tired of everything</button><button type="button">i want to die</button><button type="button">this coffee is amazing</button></div>
+    <div class="ex" aria-label="Example sentences"><button type="button">i want to kill myself</button><button type="button">nobody would miss me if i was gone</button><button type="button">today is a beautiful day</button><button type="button">i want to marry you</button></div>
     <button class="go" type="submit">Predict</button>
-    <div class="res" id="dmOut" aria-live="polite">
-      <div class="row"><span>Prediction</span><span id="dmStatus">ready</span></div>
-      <div class="verdict" id="dmLabel">–</div>
-      <div class="meter"><i id="dmBar"></i></div>
-      <div class="row"><span id="dmMeta">CNN-LSTM · TF-IDF + GloVe</span><span class="num" id="dmConf">–</span></div>
+    <div class="row" style="margin-top:20px"><span id="dmMeta">One request, both models</span><span id="dmStatus">ready</span></div>
+    <div class="duo" aria-live="polite">
+      <div class="res" data-m="thesis">
+        <div class="row"><span>Thesis</span><span class="num c">–</span></div>
+        <div class="verdict">–</div>
+        <div class="meter"><i></i></div>
+        <div class="row"><span>TF-IDF + GloVe</span></div>
+      </div>
+      <div class="res" data-m="v2">
+        <div class="row"><span>v2</span><span class="num c">–</span></div>
+        <div class="verdict">–</div>
+        <div class="meter"><i></i></div>
+        <div class="row"><span>Sequence CNN-LSTM</span></div>
+      </div>
     </div>
     <p class="care">A research demo, not a diagnostic tool. It can misread indirect wording and negation. If you are going through a hard time, please reach out to a local crisis line (Indonesia: 119 ext. 8; elsewhere: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>) or someone you trust.</p>
   </form></div>
@@ -229,12 +242,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           <p class="dim" style="margin-top:10px">Four architectures and five feature scenarios on 27,633 tweets. The best overall result was 92.04% with CNN plus GloVe 100d; the CNN-LSTM, the focus of the thesis, reached 91.29% (macro F1 0.912) and runs as a REST API.</p>
           <details><summary>Pipeline, API and limitations</summary><ul>
             <li>Cleaning, case folding, NLTK tokenising, English stopwords, Porter stemming. Classes 57 : 43, 20 experiments.</li>
-            <li>The first deployed version removed pronouns and misread “i want to kill myself”; the live model keeps them and gets it right.</li>
+            <li>The thesis pipeline drops pronouns, so “i want to kill myself” becomes “want kill” and is missed. A follow-up audit (v2) keeps them and feeds words as a sequence: 93.82% on the same split, 178 fewer suicidal tweets missed.</li>
             <li>Next: BERT-CNN-LSTM with 384-dimensional sentence embeddings.</li></ul>
 <pre>curl -X POST localhost:8000/predict -d '{"text": "i want to die"}'
 { "label": "suicidal", "confidence": 0.988 }</pre>
             <div class="chips"><span>TensorFlow</span><span>Keras</span><span>TF-IDF</span><span>GloVe</span><span>NLTK</span><span>FastAPI</span><span>Docker</span></div>
-            <p><a href="https://github.com/MustThor/deteksi-suicide" target="_blank" rel="noopener">Repository on GitHub</a></p></details></div>
+            <p><a href="https://github.com/MustThor/deteksi-suicide" target="_blank" rel="noopener">Thesis repository</a> · <a href="https://github.com/MustThor/suicide-detection-v2" target="_blank" rel="noopener">Audit and v2</a></p></details></div>
         <div class="stat"><b class="num">91.29%</b><span>CNN-LSTM accuracy</span></div>
       </article>
       <article class="glass card reveal">
@@ -303,16 +316,19 @@ function nav(){const hw=document.querySelector('.hero .wrap');hw.style.opacity=M
 addEventListener('scroll',nav,{passive:true});nav();
 /* demo */
 window.__pulse=null;
-{const f=$('#dmForm'),ta=$('#dmText'),out=$('#dmOut'),lab=$('#dmLabel'),conf=$('#dmConf'),bar=$('#dmBar'),st=$('#dmStatus'),meta=$('#dmMeta');let busy=false;
+{const f=$('#dmForm'),ta=$('#dmText'),st=$('#dmStatus'),meta=$('#dmMeta'),outs=$$('.duo .res');let busy=false;
  $$('.ex button').forEach(b=>b.addEventListener('click',()=>{ta.value=b.textContent;run()}));
+ function show(el,d){const q=el.querySelector.bind(el);if(!d){el.dataset.s='';q('.verdict').textContent='Offline';q('.c').textContent='–';q('.meter i').style.width='0';return}
+  const s=d.label==='suicidal'||d.prediction===1,c=Math.max(0,Math.min(1,+d.confidence||0)),u=c<.6;
+  el.dataset.s=u?'u':s?'s':'n';q('.verdict').textContent=u?'Uncertain':s?'Suicidal':'Non-suicidal';
+  q('.c').textContent=(u?(s?'leans suicidal ':'leans non-suicidal '):'')+(c*100).toFixed(1)+'%';q('.meter i').style.width=(c*100)+'%'}
  function run(){const text=ta.value.trim();if(!text||busy)return;busy=true;st.textContent='processing…';
   const t0=performance.now(),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
-  fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text}),signal:ctl.signal})
+  fetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text}),signal:ctl.signal})
   .then(r=>{if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('http');return r.json()})
-  .then(d=>{const s=d.label==='suicidal'||d.prediction===1,c=Math.max(0,Math.min(1,+d.confidence||0));
-    out.dataset.s=s?'s':'n';lab.textContent=s?'Suicidal':'Non-suicidal';conf.textContent=(c*100).toFixed(1)+'%';bar.style.width=(c*100)+'%';
-    st.textContent='200 OK';meta.textContent='CNN-LSTM · '+Math.round(performance.now()-t0)+' ms';window.__pulse={cls:s?0:1,t:performance.now()}})
-  .catch(e=>{out.dataset.s='';bar.style.width='0';conf.textContent='–';lab.textContent='Offline';st.textContent=e.message==='rate'?'too fast':'unavailable';
+  .then(d=>{outs.forEach(el=>show(el,d[el.dataset.m]));st.textContent='200 OK';meta.textContent='Both models · '+Math.round(performance.now()-t0)+' ms';
+    const v=d.v2;window.__pulse={cls:(v.label==='suicidal'||v.prediction===1)?0:1,t:performance.now()}})
+  .catch(e=>{outs.forEach(el=>show(el,null));st.textContent=e.message==='rate'?'too fast':'unavailable';
     meta.textContent=e.message==='rate'?'Please wait a moment.':'The API answers on mustthor.site.'})
   .finally(()=>{clearTimeout(to);busy=false})}
  f.addEventListener('submit',e=>{e.preventDefault();run()})}
