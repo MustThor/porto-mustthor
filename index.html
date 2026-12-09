@@ -90,7 +90,7 @@ p{margin:0 0 14px}
 .layers li.on::before{content:"";position:absolute;left:-2px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--cyan)}
 .acc{text-align:right;text-shadow:0 2px 24px rgba(5,6,11,.9)}
 .acc .big{color:var(--cyan)}
-@media(max-width:760px){.pin .wrap{flex-direction:column;align-items:stretch;justify-content:flex-end;height:100%;padding-bottom:40px}.acc{text-align:left}.acc .big{font-size:56px}.layers{display:none}.pin .glass{padding:18px}}
+@media(max-width:760px){.pin .wrap{flex-direction:column;align-items:stretch;justify-content:flex-end;height:100%;padding-bottom:40px}.acc{text-align:left}.acc .big{font-size:56px}.layers{margin-top:14px}.layers li{display:none;padding:4px 0 4px 16px}.layers li.on{display:block;transform:none}.layers li.on::before{top:6px;bottom:6px}.layers li.on::after{content:attr(data-n);float:right;color:var(--dim);font-size:13px}.pin .glass{padding:18px}}
 
 /* demo */
 .demo{min-height:100vh;display:flex;align-items:center;padding:110px 0 60px}
@@ -193,7 +193,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="glass" style="max-width:420px">
       <h2>Through the <em>network</em>.</h2>
       <ol class="layers" id="layers">
-        <li><b>Input</b>TF-IDF + GloVe</li><li><b>Conv1D</b>128 · k2 · pool</li><li><b>Conv1D</b>128 · k3 · pool</li><li><b>LSTM</b>128 → 128</li><li><b>Softmax</b>64 → 2</li>
+        <li data-n="1 / 5"><b>Input</b>TF-IDF + GloVe</li><li data-n="2 / 5"><b>Conv1D</b>128 · k2 · pool</li><li data-n="3 / 5"><b>Conv1D</b>128 · k3 · pool</li><li data-n="4 / 5"><b>LSTM</b>128 → 128</li><li data-n="5 / 5"><b>Softmax</b>64 → 2</li>
       </ol>
     </div>
     <div class="acc"><span class="big num" id="acc">0.00%</span><span class="dim">CNN-LSTM test accuracy, 4 architectures × 5 scenarios</span></div>
@@ -450,7 +450,7 @@ function frame(){
   words.forEach(w=>{v.set(pos[w.i*3],pos[w.i*3+1],pos[w.i*3+2]).project(cam);
     w.el.style.transform=`translate3d(${((v.x*.5+.5)*innerWidth+8).toFixed(1)}px,${((-v.y*.5+.5)*innerHeight-12).toFixed(1)}px,0)`;w.el.style.opacity=(v.z<1?lw:0).toFixed(2)});
   // tunnel UI
-  const L=Math.min(4,Math.floor(Math.max(0,(14-cam.position.z-12)/9)));layerLis.forEach((li,k)=>li.classList.toggle('on',tp>0&&tp<1&&k===L||tp>=1&&k===4));
+  const L=Math.min(4,Math.floor(Math.max(0,(14-cam.position.z-12)/9)));layerLis.forEach((li,k)=>li.classList.toggle('on',tp<1&&k===L||tp>=1&&k===4));
   const acc=Math.min(1,tp*1.15)*91.29;if(Math.abs(acc-shownAcc)>.01){shownAcc=acc;accEl.textContent=acc.toFixed(2)+'%'}
 }
 frame();
