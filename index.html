@@ -208,7 +208,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <section class="demo" id="demo" data-s="3">
   <div class="wrap"><form class="glass reveal" id="dmForm">
     <h2>Thesis vs <em>v2</em>.</h2>
-    <p class="dim" style="margin-top:12px">The same sentence goes to my original thesis CNN-LSTM and to v2, a follow-up that keeps pronouns and actually reads word order. On the same 8,290 held-out tweets: thesis 92.04%, v2 93.82%, with 178 fewer suicidal tweets missed. Below 60% confidence the answer is shown as uncertain.</p>
+    <p class="dim" style="margin-top:12px">The same sentence goes to my original thesis CNN-LSTM and to v2, a follow-up that keeps pronouns and actually reads word order. On the same 8,290 held-out tweets, v2 scores 93.82% and misses 178 fewer suicidal tweets than the thesis model. Below 70% confidence the answer is shown as uncertain.</p>
     <div class="legend"><span><i style="background:var(--coral)"></i>Suicidal</span><span><i style="background:var(--cyan)"></i>Non-suicidal</span></div>
     <label class="dim" for="dmText" style="font-size:14px">One English sentence</label>
     <textarea id="dmText" maxlength="500" rows="2" required>today is a beautiful day</textarea>
@@ -243,6 +243,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           <details><summary>Pipeline, API and limitations</summary><ul>
             <li>Cleaning, case folding, NLTK tokenising, English stopwords, Porter stemming. Classes 57 : 43, 20 experiments.</li>
             <li>The thesis pipeline drops pronouns, so “i want to kill myself” becomes “want kill” and is missed. A follow-up audit (v2) keeps them and feeds words as a sequence: 93.82% on the same split, 178 fewer suicidal tweets missed.</li>
+            <li>The deployed thesis checkpoint, re-measured with the serving pipeline on that same 8,290-tweet split, scores 92.04%. The official thesis figure stays 91.29%.</li>
             <li>Next: BERT-CNN-LSTM with 384-dimensional sentence embeddings.</li></ul>
 <pre>curl -X POST localhost:8000/predict -d '{"text": "i want to die"}'
 { "label": "suicidal", "confidence": 0.988 }</pre>
@@ -319,7 +320,7 @@ window.__pulse=null;
 {const f=$('#dmForm'),ta=$('#dmText'),st=$('#dmStatus'),meta=$('#dmMeta'),outs=$$('.duo .res');let busy=false;
  $$('.ex button').forEach(b=>b.addEventListener('click',()=>{ta.value=b.textContent;run()}));
  function show(el,d){const q=el.querySelector.bind(el);if(!d){el.dataset.s='';q('.verdict').textContent='Offline';q('.c').textContent='–';q('.meter i').style.width='0';return}
-  const s=d.label==='suicidal'||d.prediction===1,c=Math.max(0,Math.min(1,+d.confidence||0)),u=c<.6;
+  const s=d.label==='suicidal'||d.prediction===1,c=Math.max(0,Math.min(1,+d.confidence||0)),u=c<.7;
   el.dataset.s=u?'u':s?'s':'n';q('.verdict').textContent=u?'Uncertain':s?'Suicidal':'Non-suicidal';
   q('.c').textContent=(u?(s?'leans suicidal ':'leans non-suicidal '):'')+(c*100).toFixed(1)+'%';q('.meter i').style.width=(c*100)+'%'}
  function run(){const text=ta.value.trim();if(!text||busy)return;busy=true;st.textContent='processing…';
