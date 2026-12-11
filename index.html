@@ -258,7 +258,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
             <li>The thesis pipeline dropped pronouns, so “i want to kill myself” became “want kill”, and the LSTM only ever saw one time step.</li>
             <li>v2 reads the words in order with fine-tuned GloVe embeddings and calibrated confidence: 93.82% on the same 8,290-tweet test split (from 92.04%), recall 0.88 → 0.93, 178 fewer suicidal tweets missed.</li>
             <li>Rejected an augmented run that scored higher (94.19%) because a held-out probe set showed it missed indirect suicidal sentences.</li>
-            <li>The official thesis figure for the CNN-LSTM is 91.29%, across four architectures and five feature scenarios.</li></ul></details>
+            <li>Thesis method: TF-IDF with Word2Vec feature expansion; the best scenario took its similar words from GloVe vectors. The official thesis figure for the CNN-LSTM is 91.29%, across four architectures and five feature scenarios.</li></ul></details>
           <div class="chips"><span>TensorFlow</span><span>Keras</span><span>GloVe</span><span>FastAPI</span><span>Nginx</span></div>
           <p class="links"><a href="#demo">Try the demo</a><a href="https://github.com/MustThor/suicide-detection-v2" target="_blank" rel="noopener">Audit and v2 ↗</a><a href="https://github.com/MustThor/deteksi-suicide" target="_blank" rel="noopener">Thesis repo ↗</a></p></div>
         <div class="stat"><b class="num">93.82%</b><span>v2 accuracy, same test split as the thesis</span></div>
