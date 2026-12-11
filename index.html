@@ -139,6 +139,17 @@ pre{font:13px/1.7 ui-monospace,Consolas,monospace;background:rgba(0,0,0,.4);bord
 @media(max-width:760px){.card{grid-template-columns:1fr;gap:10px}.card .stat{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
 
 /* journey + stack */
+.whead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px}
+.filt{display:flex;flex-wrap:wrap;gap:6px}.filt button{font:500 14px/1 var(--sans);color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:12px 16px;min-height:44px;cursor:pointer}
+.filt button[aria-pressed="true"]{color:var(--ink);border-color:var(--cyan)}.filt sup{font-size:10px;color:var(--dim)}
+.plist{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:18px}
+.proj{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,240px);gap:24px}.proj[hidden]{display:none}
+.proj .pn{color:var(--dim);font-size:14px;padding-top:4px}
+.proj .k{font-size:14px;color:var(--dim);margin-bottom:8px}.proj h3{margin-bottom:8px}.proj .pb>p{color:var(--dim);margin:0 0 6px}
+.proj .links{display:flex;flex-wrap:wrap;gap:18px;font-size:15px;margin:4px 0 0}
+.proj .stat{border-left:1px solid var(--line);padding-left:24px;display:flex;flex-direction:column;justify-content:flex-end}
+.proj .stat b{font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.5vw,58px);line-height:1}.proj .stat span{color:var(--dim);font-size:14px}
+@media(max-width:760px){.proj{grid-template-columns:1fr;gap:8px}.proj .stat{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:40px}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 .tl{list-style:none;margin:0;padding:0}
@@ -180,7 +191,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <section class="hero" id="hero" data-s="0">
   <div class="wrap">
     <h1>Fathin Thariq Wiyono<span>Machine Learning Engineer · Surakarta</span></h1>
-    <p>I build NLP and deep learning models, then take them from notebook to an API on my own server. Scroll to travel through one.</p>
+    <p>I build NLP models and the products around them, from notebook to API to the app people use. Scroll to travel through one.</p>
     <div class="cue"><i aria-hidden="true"></i>Scroll</div>
   </div>
 </section>
@@ -235,44 +246,80 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <section class="sec work" id="work" data-s="4">
   <div class="wrap">
-    <h2 class="reveal">Selected <em>work</em>.</h2>
-    <div class="cards">
-      <article class="glass card reveal">
-        <div><div class="k">Research · Bachelor thesis</div><h3>Suicidal ideation detection on Twitter</h3>
-          <p class="dim" style="margin-top:10px">Four architectures and five feature scenarios on 27,633 tweets. The best overall result was 92.04% with CNN plus GloVe 100d; the CNN-LSTM, the focus of the thesis, reached 91.29% (macro F1 0.912) and runs as a REST API.</p>
-          <details><summary>Pipeline, API and limitations</summary><ul>
-            <li>Cleaning, case folding, NLTK tokenising, English stopwords, Porter stemming. Classes 57 : 43, 20 experiments.</li>
-            <li>The thesis pipeline drops pronouns, so “i want to kill myself” becomes “want kill” and is missed. A follow-up audit (v2) keeps them and feeds words as a sequence: 93.82% on the same split, 178 fewer suicidal tweets missed.</li>
-            <li>The deployed thesis checkpoint, re-measured with the serving pipeline on that same 8,290-tweet split, scores 92.04%. The official thesis figure stays 91.29%.</li>
-            <li>Next: BERT-CNN-LSTM with 384-dimensional sentence embeddings.</li></ul>
-<pre>curl -X POST localhost:8000/predict -d '{"text": "i want to die"}'
-{ "label": "suicidal", "confidence": 0.988 }</pre>
-            <div class="chips"><span>TensorFlow</span><span>Keras</span><span>TF-IDF</span><span>GloVe</span><span>NLTK</span><span>FastAPI</span><span>Docker</span></div>
-            <p><a href="https://github.com/MustThor/deteksi-suicide" target="_blank" rel="noopener">Thesis repository</a> · <a href="https://github.com/MustThor/suicide-detection-v2" target="_blank" rel="noopener">Audit and v2</a></p></details></div>
-        <div class="stat"><b class="num">91.29%</b><span>CNN-LSTM accuracy</span></div>
-      </article>
-      <article class="glass card reveal">
-        <div><div class="k">Applied NLP · Internship</div><h3>Hospital website chatbot<span class="tag">In development</span></h3>
-          <p class="dim" style="margin-top:10px">Answers visitor questions on the RS PKU Aisyiyah Boyolali website, from doctor schedules to fees. Every answer comes from the hospital's official data, so it can be audited. Built with a teammate.</p>
+    <div class="whead reveal"><h2>Selected <em>work</em>.</h2>
+      <div class="filt" role="group" aria-label="Filter projects"><button type="button" aria-pressed="true" data-f="all">All <sup>6</sup></button><button type="button" aria-pressed="false" data-f="ml">Machine learning <sup>2</sup></button><button type="button" aria-pressed="false" data-f="web">Product <sup>4</sup></button></div></div>
+    <ol class="plist">
+      <li class="proj glass reveal" data-c="ml">
+        <div class="pn num">01</div>
+        <div class="pb"><div class="k">Machine learning · Thesis and v2 · 2025 – 2026</div>
+          <h3>Suicidal ideation detection</h3>
+          <p>Built a CNN-LSTM on 27,633 tweets for my thesis, then audited it after graduation and rebuilt it. Both models run side by side as a live API on my own server.</p>
+          <details><summary>What I found and changed</summary><ul>
+            <li>The thesis pipeline dropped pronouns, so “i want to kill myself” became “want kill”, and the LSTM only ever saw one time step.</li>
+            <li>v2 reads the words in order with fine-tuned GloVe embeddings and calibrated confidence: 93.82% on the same 8,290-tweet test split (from 92.04%), recall 0.88 → 0.93, 178 fewer suicidal tweets missed.</li>
+            <li>Rejected an augmented run that scored higher (94.19%) because a held-out probe set showed it missed indirect suicidal sentences.</li>
+            <li>The official thesis figure for the CNN-LSTM is 91.29%, across four architectures and five feature scenarios.</li></ul></details>
+          <div class="chips"><span>TensorFlow</span><span>Keras</span><span>GloVe</span><span>FastAPI</span><span>Nginx</span></div>
+          <p class="links"><a href="#demo">Try the demo</a><a href="https://github.com/MustThor/suicide-detection-v2" target="_blank" rel="noopener">Audit and v2 ↗</a><a href="https://github.com/MustThor/deteksi-suicide" target="_blank" rel="noopener">Thesis repo ↗</a></p></div>
+        <div class="stat"><b class="num">93.82%</b><span>v2 accuracy, same test split as the thesis</span></div>
+      </li>
+      <li class="proj glass reveal" data-c="web">
+        <div class="pn num">02</div>
+        <div class="pb"><div class="k">Freelance full stack · Rumah Ungu Solo · Apr 2026 – now</div>
+          <h3>E-commerce marketplace</h3>
+          <p>A marketplace built from scratch and running in production, with role-based pricing, pre-order payments and live shipping rates across Indonesia.</p>
           <details><summary>How it works</summary><ul>
-            <li>Normalise typos and slang, emergency guard, intent, slots for doctor, clinic and day, then templates, database or FAQ.</li>
-            <li>TF-IDF cosine over the FAQ: answer at 0.38 or above, suggest between 0.26 and 0.38, otherwise hand off to WhatsApp. Threshold tuned on 50 questions.</li>
-            <li>Golden-set tests lock expected answers; unanswered questions become training data.</li>
-            <li>In progress: TF-IDF + Logistic Regression intents with rules as fallback, compared with Linear SVM and Naive Bayes.</li></ul>
-            <div class="chips"><span>Laravel</span><span>Vue</span><span>TF-IDF</span><span>scikit-learn</span></div></details></div>
+            <li>Five roles (admin, utama, agent, reseller, user) with tiered prices and a promotion engine.</li>
+            <li>Pre-orders of Rp1,000,000 or more need a 30% down payment and cancel after 24 hours by a scheduled job. Bank transfers are verified with unique codes, plus a deposit wallet.</li>
+            <li>Biteship for live rates and tracking. Redis rate limiting, CSRF protection, Sentry.</li>
+            <li>Moved from Vercel and Neon to a self-managed VPS: GitHub Actions builds Docker images, Caddy serves HTTPS.</li></ul></details>
+          <div class="chips"><span>Next.js 16</span><span>Prisma</span><span>PostgreSQL</span><span>Docker</span><span>Playwright</span></div>
+          <p class="links"><a href="https://rumahungusolo.com" target="_blank" rel="noopener">rumahungusolo.com ↗</a></p></div>
+        <div class="stat"><b class="num">800+</b><span>unit and end-to-end tests</span></div>
+      </li>
+      <li class="proj glass reveal" data-c="web">
+        <div class="pn num">03</div>
+        <div class="pb"><div class="k">Internship · RS PKU Aisyiyah Boyolali · Aug 2026 – now</div>
+          <h3>Hospital e-recruitment system</h3>
+          <p>The hospital's hiring flow end to end, from job posting to handing hired candidates over to the HR system through a token-secured REST API.</p>
+          <details><summary>Scope</summary><ul>
+            <li>Applicant registration, document screening, online written tests, interview scheduling and scoring, final decisions.</li>
+            <li>Role- and permission-based access for admin, HR, interviewers and custom roles.</li>
+            <li>Two-developer team with a branch-and-review workflow; I wrote the ERD, flow and deployment docs.</li></ul></details>
+          <div class="chips"><span>Laravel 13</span><span>Vue 3</span><span>Inertia</span><span>Tailwind</span><span>PHPUnit</span></div>
+          <p class="links"><span class="dim">Internal hospital system, no public link.</span></p></div>
+        <div class="stat"><b class="num">180+</b><span>pull requests merged</span></div>
+      </li>
+      <li class="proj glass reveal" data-c="ml">
+        <div class="pn num">04</div>
+        <div class="pb"><div class="k">Applied NLP · RS PKU Aisyiyah Boyolali · 2026</div>
+          <h3>Hospital website chatbot</h3>
+          <p>Answers visitor questions, from doctor schedules to fees, only from the hospital's official data so every answer can be audited. Built with a teammate.</p>
+          <details><summary>How it works</summary><ul>
+            <li>Typo and slang normalisation, an emergency guard, lexicon-based intents, and slots for doctor, clinic and day.</li>
+            <li>TF-IDF matching over the FAQ: answer, suggest, or hand off to WhatsApp, with thresholds tuned on real questions.</li>
+            <li>Golden-set tests lock expected answers. I wrote its architecture guide.</li></ul></details>
+          <div class="chips"><span>TF-IDF</span><span>scikit-learn</span><span>Laravel</span><span>Vue</span></div></div>
         <div class="stat"><b>No LLM</b><span>a wrong answer could send a patient to the wrong clinic</span></div>
-      </article>
-      <article class="glass card reveal">
-        <div><div class="k">Engineering</div><h3>Production systems and agents</h3>
-          <p class="dim" style="margin-top:10px">ML serving with FastAPI and Docker, a hospital e-recruitment platform, a production e-commerce platform, and AI agent automation.</p>
-          <details><summary>The four projects</summary><ul>
-            <li><b>ML serving.</b> Containerised APIs with batch inference and memory limits behind Nginx with automatic TLS. This site runs on it.</li>
-            <li><b>E-commerce.</b> Real-time pre-orders, Biteship multi-courier rates, role-based auth, payment verification. Next.js 16, Prisma, PostgreSQL.</li>
-            <li><b>E-recruitment.</b> Postings to screening, tests, interviews and decisions, then API hand-off to the employee system. Laravel 13, Vue 3, Inertia, MySQL.</li>
-            <li><b>Agents.</b> Hermes Agent and LLM tool calling for cron monitoring, data triage, Discord and Telegram.</li></ul></details></div>
-        <div class="stat"><b>4</b><span>projects, self-hosted on a VPS</span></div>
-      </article>
-    </div>
+      </li>
+      <li class="proj glass reveal" data-c="web">
+        <div class="pn num">05</div>
+        <div class="pb"><div class="k">Freelance full stack · Jan – Mar 2026</div>
+          <h3>JimpitanKu</h3>
+          <p>A neighbourhood dues tracker, as a web app for admins and an Android app that keeps working offline and syncs later.</p>
+          <div class="chips"><span>Next.js</span><span>Supabase</span><span>Flutter</span><span>Firebase</span></div>
+          <p class="links"><span class="dim">Offline sync, CSV and PDF export.</span></p></div>
+        <div class="stat"><b>2</b><span>apps, web and Android</span></div>
+      </li>
+      <li class="proj glass reveal" data-c="web">
+        <div class="pn num">06</div>
+        <div class="pb"><div class="k">UI/UX internship · Diskominfotik Bandung Barat · Jul – Aug 2024</div>
+          <h3>KBB SuperAPP and Smart ASN</h3>
+          <p>Redesigned the interfaces of two government apps for West Bandung Regency in Figma.</p>
+          <div class="chips"><span>Figma</span><span>UI/UX</span></div></div>
+        <div class="stat"><b>2</b><span>government apps redesigned</span></div>
+      </li>
+    </ol>
   </div>
 </section>
 
@@ -281,14 +328,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="two">
       <div class="glass reveal"><h2 style="font-size:clamp(36px,4vw,52px);margin-bottom:22px">The <em>journey</em>.</h2>
         <ol class="tl">
-          <li><small>Internship · Aug 2026 – Feb 2027</small><h3>Software and ML intern</h3><div class="org">RS PKU Aisyiyah Boyolali</div><p>Built the hospital's e-recruitment platform and its website chatbot.</p></li>
-          <li><small>Full-stack</small><h3>Production e-commerce</h3><div class="org">E-commerce platform</div><p>From database schema to shipping and payment integrations.</p></li>
-          <li><small>Education</small><h3>B.Sc. in Informatics</h3><div class="org">Telkom University</div><p>Thesis on suicidal ideation detection on Twitter with CNN-LSTM.</p></li>
+          <li><small>Internship (MagangHub) · Aug 2026 – now</small><h3>IT intern, web developer</h3><div class="org">RS PKU Aisyiyah Boyolali</div><p>E-recruitment system and the website chatbot.</p></li>
+          <li><small>Freelance · Apr 2026 – now</small><h3>Full stack developer</h3><div class="org">Rumah Ungu Solo</div><p>Marketplace from database to deployment.</p></li>
+          <li><small>Freelance · Jan – Mar 2026</small><h3>Full stack developer</h3><div class="org">JimpitanKu</div><p>Web and Android dues tracker.</p></li>
+          <li><small>Internship · Jul – Aug 2024</small><h3>UI/UX design intern</h3><div class="org">Diskominfotik Kabupaten Bandung Barat</div><p>KBB SuperAPP and Smart ASN redesign.</p></li>
+          <li><small>Education · 2021 – 2025</small><h3>Bachelor of Informatics</h3><div class="org">Telkom University</div><p>Thesis on suicidal ideation detection on Twitter with CNN-LSTM.</p></li>
         </ol></div>
       <div class="glass reveal stack"><h2 style="font-size:clamp(36px,4vw,52px)">Tools I <em>use</em>.</h2>
-        <div><h3>Model</h3><ul><li>Python · NumPy · Pandas<span>core</span></li><li>TensorFlow / Keras<span>deep learning</span></li><li>TF-IDF · Word2Vec · BERT<span>embedding</span></li><li>XGBoost · Scikit-learn<span>tabular</span></li></ul></div>
-        <div><h3>Serving</h3><ul><li>FastAPI · Uvicorn<span>REST</span></li><li>Docker · Compose<span>deploy</span></li><li>Nginx · Certbot<span>TLS</span></li><li>Ubuntu VPS · GitHub Actions<span>infra</span></li></ul></div>
-        <div><h3>Product</h3><ul><li>Next.js · TypeScript<span>full-stack</span></li><li>PostgreSQL · Prisma<span>data</span></li><li>LLM tool calling<span>agents</span></li></ul></div>
+        <div><h3>Model</h3><ul><li>Python · NumPy · pandas<span>core</span></li><li>TensorFlow / Keras<span>CNN, LSTM</span></li><li>scikit-learn · TF-IDF<span>classic ML</span></li><li>GloVe · Word2Vec<span>embeddings</span></li></ul></div>
+        <div><h3>Product</h3><ul><li>Next.js · React · TypeScript<span>web</span></li><li>Laravel · Vue 3 · Inertia<span>web</span></li><li>Flutter<span>mobile</span></li><li>PostgreSQL · MySQL · Redis<span>data</span></li></ul></div>
+        <div><h3>Ship</h3><ul><li>FastAPI · Docker<span>serving</span></li><li>Linux VPS · Nginx · Caddy<span>infra</span></li><li>GitHub Actions<span>CI/CD</span></li><li>Vitest · Playwright · PHPUnit<span>tests</span></li></ul></div>
       </div>
     </div>
   </div>
@@ -296,7 +345,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <section class="contact" id="contact" data-s="5">
   <div class="wrap">
-    <p>Open to Machine Learning Engineer and Data Scientist roles, and to collaborations in NLP and applied AI.</p>
+    <p>Open to Machine Learning Engineer, Data Scientist and Full Stack Developer roles, and to collaborations in NLP and applied AI.</p>
     <div class="mail">fathin.thariq09@mustthor.site</div>
     <div class="btns"><button class="btn fill" id="copy" type="button">Copy email</button><a class="btn" href="mailto:fathin.thariq09@mustthor.site">Send email</a><a class="btn" href="https://github.com/MustThor" target="_blank" rel="noopener">GitHub</a></div>
   </div>
@@ -307,6 +356,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <script>
 {
 const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+/* project filter */
+$$('.filt button').forEach(b=>b.addEventListener('click',()=>{$$('.filt button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $$('.proj').forEach(p=>{p.hidden=b.dataset.f!=='all'&&p.dataset.c!==b.dataset.f;if(!p.hidden)p.classList.add('in')})}));
 /* reveals */
 const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{threshold:.15});
 $$('.reveal').forEach(el=>rio.observe(el));
